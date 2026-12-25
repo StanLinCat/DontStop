@@ -30,6 +30,7 @@ const members = defineCollection({
       photo: image().optional(),
       order: z.number().default(99), // 數字越小越前面
       instagram: z.string().optional(),
+      spotify: z.string().optional(),
     }),
 });
 

@@ -2,7 +2,10 @@
 import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import Timeline from '../components/Timeline.astro';
 import { site } from '../data/site';
+import { timeline } from '../data/timeline';
+import stage from '../assets/live/2025-stage-full.jpg';
 
 const members = (await getCollection('members')).sort((a, b) => a.data.order - b.data.order);
 const rendered = await Promise.all(members.map(async (m) => ({ m, Content: (await render(m)).Content })));
@@ -22,17 +25,34 @@ const rendered = await Promise.all(members.map(async (m) => ({ m, Content: (awai
         {site.slogan.map((line) => <span>{line}</span>)}
       </blockquote>
       <div class="prose">
-        <!-- TODO: 請樂團確認/補充成立年份、成員組成與團名由來 -->
+        <!-- 團名由來與「生鏽敬拜團」出自 2025/10 基督教今日報專訪，樂團介紹出自 2026/12 IG 貼文。上線前請樂團確認 -->
         <p>
-          Don't Stop（東石大樂團）是一群來自嘉義東石、在西海岸長大的年輕人組成的樂團。我們相信音樂能改變一個人，也能讓一個地方重新有活力。
+          我們是一群來自嘉義東石的青少年組成的福音樂團。團名用國語唸「東石大」，唸快一點就是 Don't Stop。我們也用它提醒自己：不要停下來。
         </p>
         <p>
-          我們的作品以台語和華語創作為主，包括〈感謝神 I Thank God〉、〈祢是我的主〉，以及和 Top Worship 合作的〈Last Battle｜無名的傳道者IV 台語版〉。除了音樂，我們也製作訪談節目《Don't Stop Talk》，和大家聊夢想、興趣，還有逆風時怎麼繼續往前。
+          一開始，我們是東石靈糧福音中心的青年敬拜團。樂器幾乎都生鏽了，所以大家叫我們「生鏽敬拜團」。2024 年 10 月，我們第一次登台。
+        </p>
+        <p>
+          我們把熟悉的詩歌改成台語，或重新編曲，讓年輕人和長輩可以一起唱，像是〈感謝神 I Thank God〉、〈耶和華祝福滿滿〉搖滾版，以及和 Top Worship 合作的〈Last Battle｜無名的傳道者IV〉。我們也自己寫台語詩歌，例如〈祢是我的主〉。
+        </p>
+        <p>
+          除了音樂，我們還製作訪談節目《Don't Stop Talk》，和大家聊夢想、興趣，還有逆風時怎麼繼續往前。
         </p>
         <p>
           樂團與<a href={site.partner.url} target="_blank" rel="noopener">{site.partner.name}</a>長期合作，一起舉辦西海岸聖誕文化節感恩音樂祭等活動，用音樂陪伴在地的下一代。
         </p>
       </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container journey">
+      <figure>
+        <Image src={stage} alt="Don't Stop 在布袋的戶外舞台演出，由左到右是主唱、鍵盤手、吉他手、貝斯手和鼓手" widths={[480, 800, 1160]} sizes="(max-width: 1200px) 100vw, 1160px" />
+        <figcaption>2025 年 11 月，第六屆西海岸聖誕文化節感恩音樂祭</figcaption>
+      </figure>
+      <h2 class="display"><span class="zh">一路走到現在</span></h2>
+      <Timeline items={timeline} />
     </div>
   </section>
 
@@ -60,6 +80,12 @@ const rendered = await Promise.all(members.map(async (m) => ({ m, Content: (awai
                 <div class="prose">
                   <Content />
                 </div>
+                {(m.data.instagram || m.data.spotify) && (
+                  <p class="member-links">
+                    {m.data.instagram && <a href={m.data.instagram} target="_blank" rel="noopener">Instagram</a>}
+                    {m.data.spotify && <a href={m.data.spotify} target="_blank" rel="noopener">Spotify</a>}
+                  </p>
+                )}
               </div>
             </article>
           ))
@@ -145,6 +171,43 @@ const rendered = await Promise.all(members.map(async (m) => ({ m, Content: (awai
 
   .member .prose {
     font-size: 0.95rem;
+  }
+
+  .member-links {
+    display: flex;
+    gap: 1.2rem;
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .member-links a {
+    color: var(--amber);
+  }
+
+  .journey figure {
+    margin: 0 0 clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .journey img {
+    width: 100%;
+    border-radius: var(--radius);
+  }
+
+  .journey figcaption {
+    margin-top: 0.7rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .journey h2 {
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    margin-bottom: 1.8rem;
+  }
+
+  .journey h2 .zh {
+    font-family: var(--font-body);
+    font-weight: 900;
   }
 
   .more {

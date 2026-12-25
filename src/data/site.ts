@@ -5,11 +5,12 @@ export const site = {
   tagline: '西海岸青年樂團',
   slogan: ['讓旋律制服本性', '用生命影響生命'],
   description:
-    "Don't Stop 東石大樂團，來自嘉義東石的西海岸青年樂團。讓旋律制服本性，用生命影響生命。",
+    "Don't Stop 東石大樂團，來自嘉義東石的西海岸青年樂團，用台語唱詩歌。讓旋律制服本性，用生命影響生命。",
   email: 'dsband777@gmail.com',
   social: {
     instagram: 'https://www.instagram.com/dsband_official/',
     youtube: 'https://www.youtube.com/@dsband777',
+    facebook: 'https://www.facebook.com/profile.php?id=61579938081620',
     threads: 'https://www.threads.com/@dsband_official',
   },
   partner: {

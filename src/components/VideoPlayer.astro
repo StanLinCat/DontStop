@@ -1,0 +1,111 @@
+---
+// 先顯示封面，按下才載入 YouTube 播放器。沒有 JavaScript 時，點封面會直接開 YouTube。
+import { ytWatch } from '../lib/format';
+
+interface Props {
+  id: string;
+  title: string;
+}
+
+const { id, title } = Astro.props;
+const img = (size: string) => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
+---
+
+<div class="player">
+  <a class="facade" href={ytWatch(id)} target="_blank" rel="noopener" data-id={id} data-title={title} aria-label={`播放：${title}`}>
+    <img
+      src={img('hqdefault')}
+      srcset={`${img('hqdefault')} 480w, ${img('maxresdefault')} 1280w`}
+      sizes="(max-width: 1200px) 100vw, 1160px"
+      data-fallback={img('sddefault')}
+      alt=""
+      width="1280"
+      height="720"
+      loading="lazy"
+      decoding="async"
+    />
+    <span class="facade-play" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>
+    </span>
+  </a>
+</div>
+
+<script>
+  import { mountPlayer } from '../lib/player';
+
+  document.querySelectorAll<HTMLAnchorElement>('.facade').forEach((el) => {
+    const img = el.querySelector('img');
+    if (img) {
+      // 有些影片沒有高解析封面，YouTube 會回一張 120px 的灰圖，這時改用中解析度封面
+      const check = () => {
+        if (!img.srcset || !img.complete || img.naturalWidth > 120) return;
+        img.removeAttribute('srcset');
+        img.src = img.dataset.fallback!;
+      };
+      img.addEventListener('load', check);
+      img.addEventListener('error', check);
+      if (img.currentSrc) check();
+    }
+    el.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      mountPlayer(el.parentElement!, el.dataset.id!, el.dataset.title ?? '');
+    });
+  });
+</script>
+
+<style>
+  .player {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: #000;
+  }
+
+  .player :global(iframe) {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .facade {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .facade img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease, opacity 0.2s ease;
+  }
+
+  .facade:hover img {
+    transform: scale(1.02);
+    opacity: 0.9;
+  }
+
+  .facade-play {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    width: clamp(4rem, 10vw, 5.5rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--orange);
+    color: var(--ink);
+    padding-left: 4px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .facade:hover .facade-play {
+    transform: scale(1.08);
+    background: var(--amber);
+  }
+</style>

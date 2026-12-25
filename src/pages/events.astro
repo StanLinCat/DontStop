@@ -6,8 +6,8 @@ import { site } from '../data/site';
 import { byDateDesc, isUpcoming } from '../lib/format';
 
 const events = await getCollection('events');
-const upcoming = events.filter((e) => isUpcoming(e.data.date)).sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
-const past = events.filter((e) => !isUpcoming(e.data.date)).sort(byDateDesc);
+const upcoming = events.filter((e) => isUpcoming(e.data.date, e.data.time)).sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+const past = events.filter((e) => !isUpcoming(e.data.date, e.data.time)).sort(byDateDesc);
 ---
 
 <Base title="演出" description={`${site.name} ${site.nameZh} 的近期演出與過往演出紀錄。`}>
