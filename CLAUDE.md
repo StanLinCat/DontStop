@@ -57,4 +57,4 @@ YouTube 頻道 ID：`UCLictlSXR0zwwbWmMnxhLkw`。要查最新影片與發布日�
 
 ## 首頁提案（還沒決定）
 
-`src/pages/proposal/` 是三個首頁方向的提案，設了 noindex。選定之後把內容搬進 `src/pages/index.astro`，再刪掉整個資料夾，**不要連同提案頁一起合併到 `main`**。提案用的歌單在 `src/data/songs.ts`。
+`src/pages/proposal/` 是四個首頁方向的提案（目前建議 D），設了 noindex。選定之後把內容搬進 `src/pages/index.astro`，再刪掉整個資料夾，**不要連同提案頁一起合併到 `main`**。提案用的歌單在 `src/data/songs.ts`，播放器加歌單是 `src/components/SongList.astro`。選定 C 或 D 後，把歌單欄位併進 `src/content/videos.json`，不要同時維護兩份。

@@ -1,0 +1,253 @@
+---
+import { getImage } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import SongList from '../../components/SongList.astro';
+import EventCard from '../../components/EventCard.astro';
+import Timeline from '../../components/Timeline.astro';
+import { site } from '../../data/site';
+import { timeline } from '../../data/timeline';
+import { isUpcoming } from '../../lib/format';
+import full from '../../assets/live/2025-stage-full.jpg';
+import front from '../../assets/live/2025-stage-front.jpg';
+
+const wide = await getImage({ src: full, width: 1567, format: 'webp' });
+const tall = await getImage({ src: front, width: 780, height: 1045, fit: 'cover', position: 'left', format: 'webp' });
+
+const pairs = [
+  ['東', "Don't"],
+  ['石', 'S'],
+  ['大', 'top'],
+];
+const next = (await getCollection('events'))
+  .filter((e) => isUpcoming(e.data.date, e.data.time))
+  .sort((a, b) => a.data.date.getTime() - b.data.date.getTime())[0];
+const shows = timeline.filter((t) => t.type === 'show').slice(0, 5);
+---
+
+<Base title="提案 D：現場＋諧音＋歌單" noindex>
+  <section class="hero">
+    <picture>
+      <source media="(max-width: 700px)" srcset={tall.src} />
+      <img src={wide.src} alt="Don't Stop 在布袋的戶外舞台演出" width="1567" height="1045" fetchpriority="high" />
+    </picture>
+    <div class="container copy">
+      <h1>
+        <span class="visually-hidden">{site.name} {site.nameZh}</span>
+        <span class="name" aria-hidden="true">
+          {
+            pairs.map(([zh, en]) => (
+              <span>
+                <i>{zh}</i>
+                <b>{en}</b>
+              </span>
+            ))
+          }
+        </span>
+      </h1>
+      <p>嘉義東石的福音樂團，用台語唱詩歌。<br />「東石大」用國語唸快一點，就是 Don't Stop。</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#songs">聽歌</a>
+        <a class="btn over" href="/contact/">邀約演出</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="songs-section" id="songs">
+    <div class="container">
+      <SongList>
+        <h2>先聽我們唱</h2>
+      </SongList>
+      <p class="follow">
+        <a class="link-arrow" href={site.social.youtube} target="_blank" rel="noopener">到 YouTube 訂閱，新歌不錯過 →</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      {
+        next && (
+          <div class="next">
+            <h2>下一場演出</h2>
+            <EventCard event={next} showBody={false} />
+          </div>
+        )
+      }
+      <div class="shows">
+        <div>
+          <h2>最近的演出</h2>
+          <p class="note">從東石出發，去過布袋、麻豆、雲林和桃園。</p>
+          <a class="link-arrow" href="/events/">所有演出 →</a>
+        </div>
+        <Timeline items={shows} hideType />
+      </div>
+    </div>
+  </section>
+
+  <section class="book">
+    <div class="container">
+      <h2>想邀請我們？</h2>
+      <p>教會聚會、社區節慶、縣政府的活動，我們都演過。編制有主唱、鍵盤、吉他、貝斯和鼓。</p>
+      <p>告訴我們日期、地點、演出多長、現場有哪些音響設備，我們會盡快回覆。</p>
+      <div class="actions">
+        <a class="btn dark" href={site.social.instagram} target="_blank" rel="noopener">私訊 Instagram</a>
+        <a class="btn line" href={`mailto:${site.email}`}>寫信給我們</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* 比滿版矮一點，第一屏底部就看得到下面的播放器 */
+  .hero {
+    position: relative;
+    display: grid;
+    min-height: min(74svh, 720px);
+    overflow: hidden;
+  }
+
+  .hero picture,
+  .hero::after {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 78%; /* 電腦版把人往上移，標題才不會壓到臉 */
+  }
+
+  .hero::after {
+    content: '';
+    background: linear-gradient(to top, var(--bg) 6%, rgba(14, 13, 12, 0.8) 40%, transparent 78%);
+  }
+
+  .copy {
+    position: relative;
+    z-index: 1;
+    align-self: end;
+    padding-block: 9rem clamp(1.8rem, 4vw, 2.8rem);
+  }
+
+  h1,
+  h2 {
+    margin: 0;
+  }
+
+  /* 中文字標在英文的正上方，像注音一樣：東＝DON'T、石＝S、大＝TOP */
+  .name {
+    display: flex;
+    font-size: clamp(4.4rem, 11vw, 7rem);
+    line-height: 1;
+  }
+
+  .name > span {
+    display: grid;
+    justify-items: center;
+  }
+
+  .name > span:nth-child(2) {
+    margin-left: 0.2em;
+  }
+
+  .name i {
+    font-style: normal;
+    font-size: 0.3em;
+    font-weight: 900;
+    line-height: 1.2;
+  }
+
+  .name b {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    line-height: 1.08;
+    color: var(--amber);
+    transform: skewX(var(--skew));
+  }
+
+  .copy p {
+    margin: 0.7rem 0 1.4rem;
+    font-size: clamp(1.02rem, 2vw, 1.25rem);
+    font-weight: 700;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  .btn.over {
+    border-color: var(--text);
+  }
+
+  h2 {
+    font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+    font-weight: 900;
+    line-height: 1.25;
+  }
+
+  .songs-section {
+    padding-block: clamp(1.8rem, 4vw, 3rem) clamp(3.5rem, 8vw, 6rem);
+    scroll-margin-top: 56px;
+  }
+
+  .follow {
+    margin: 1.8rem 0 0;
+  }
+
+  .next {
+    margin-bottom: clamp(3rem, 7vw, 5rem);
+  }
+
+  .next h2 {
+    margin-bottom: 1.4rem;
+  }
+
+  .shows {
+    display: grid;
+    grid-template-columns: 0.7fr 1.3fr;
+    gap: 2rem clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+
+  .note {
+    margin: 0.8rem 0 1.2rem;
+    color: var(--muted);
+  }
+
+  .book {
+    background: var(--orange);
+    color: var(--ink);
+    padding-block: clamp(3rem, 7vw, 5rem);
+  }
+
+  .book p {
+    margin: 0.8rem 0 0;
+    font-weight: 700;
+  }
+
+  .book .actions {
+    margin-top: 1.6rem;
+  }
+
+  .btn.dark {
+    background: var(--ink);
+    color: var(--amber);
+  }
+
+  .btn.line {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  @media (max-width: 700px) {
+    .shows {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

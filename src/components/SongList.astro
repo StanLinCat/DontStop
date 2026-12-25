@@ -1,0 +1,171 @@
+---
+// 播放器＋歌單：點歌名就在同一個播放器播放。標題由使用的頁面放進 slot。
+import VideoPlayer from './VideoPlayer.astro';
+import { songs } from '../data/songs';
+import { ytWatch } from '../lib/format';
+
+interface Props {
+  /** 放在第一屏時設為 true */
+  eager?: boolean;
+}
+
+const { eager = false } = Astro.props;
+---
+
+<div class="songs">
+  <div class="head"><slot /></div>
+  <div class="screen">
+    <VideoPlayer id={songs[0].mv} title={songs[0].title} eager={eager} />
+  </div>
+  <ol>
+    {
+      songs.map((s, i) => (
+        <li>
+          <a
+            class="pick"
+            href={ytWatch(s.mv)}
+            target="_blank"
+            rel="noopener"
+            data-id={s.mv}
+            data-title={s.title}
+            aria-current={i === 0 ? 'true' : undefined}
+          >
+            <span class="title">{s.title}</span>
+            <span class="meta">
+              <b>{s.kind}</b>
+              {s.year}
+            </span>
+          </a>
+          <p class="credit">
+            {s.credit}
+            {s.lyricVideo && (
+              <a href={ytWatch(s.lyricVideo)} target="_blank" rel="noopener" aria-label={`${s.title} 歌詞版 MV`}>
+                歌詞版 MV
+              </a>
+            )}
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<script>
+  import { mountPlayer } from '../lib/player';
+
+  document.querySelectorAll('.songs').forEach((root) => {
+    const picks = root.querySelectorAll<HTMLAnchorElement>('.pick');
+    picks.forEach((el) => {
+      el.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        picks.forEach((p) => p.removeAttribute('aria-current'));
+        el.setAttribute('aria-current', 'true');
+        // 焦點留在歌單，用鍵盤可以接著選下一首
+        mountPlayer(root.querySelector('.player')!, el.dataset.id!, el.dataset.title!);
+      });
+    });
+  });
+</script>
+
+<style>
+  .songs {
+    display: grid;
+    grid-template: 'screen head' auto 'screen list' 1fr / 1.5fr 1fr;
+    column-gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+
+  .head {
+    grid-area: head;
+    margin-bottom: 1.4rem;
+  }
+
+  .screen {
+    grid-area: screen;
+    position: sticky;
+    top: 90px;
+  }
+
+  ol {
+    grid-area: list;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    border-top: 1px solid var(--line);
+    padding: 1rem 0 1rem 1rem;
+    transition: box-shadow 0.2s ease;
+  }
+
+  li:has([aria-current]) {
+    box-shadow: inset 5px 0 0 var(--orange);
+  }
+
+  .pick {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    text-decoration: none;
+  }
+
+  .title {
+    font-size: 1.2rem;
+    font-weight: 900;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  .pick:hover .title,
+  .pick[aria-current] .title {
+    color: var(--amber);
+  }
+
+  .meta {
+    flex-shrink: 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .meta b {
+    margin-right: 0.4rem;
+    color: var(--text);
+  }
+
+  .credit {
+    margin: 0.25rem 0 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .credit a {
+    margin-left: 0.8rem;
+    color: var(--amber);
+    white-space: nowrap;
+  }
+
+  /* 手機：播放器貼在頂部，往下選歌時還看得到。用 block，sticky 才能跟著整個區塊走 */
+  @media (max-width: 900px) {
+    .songs {
+      display: block;
+    }
+    .screen {
+      top: 69px; /* 頂部列的高度 */
+      z-index: 2;
+      margin-inline: -1.25rem;
+    }
+    .screen :global(.player) {
+      border-radius: 0;
+      border-inline: 0;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .screen {
+      top: 57px;
+    }
+  }
+</style>

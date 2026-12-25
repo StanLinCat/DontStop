@@ -32,7 +32,7 @@ const strip = [
         <span class="display">Don't Stop</span>
         <span class="zh">{site.nameZh}</span>
       </h1>
-      <p>嘉義東石的青年樂團，用台語唱詩歌。聖誕活動、社區活動、教會聚會，都可以找我們。</p>
+      <p>嘉義東石的福音樂團，用台語唱詩歌。聖誕活動、社區活動、教會聚會，都可以找我們。</p>
       <div class="actions">
         <a class="btn btn-primary" href="/contact/">邀約演出</a>
         <a class="btn over" href="#shows">看演出紀錄</a>
@@ -51,7 +51,7 @@ const strip = [
     </div>
   </section>
 
-  <section class="strip" aria-label="演出照片">
+  <section class="strip" aria-label="演出照片" tabindex="0">
     {strip.map((p) => <Image src={p.src} alt={p.alt} widths={[400, 800]} sizes="(max-width: 700px) 80vw, 33vw" />)}
   </section>
 
@@ -196,6 +196,9 @@ const strip = [
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scrollbar-width: none;
+    }
+    .strip::-webkit-scrollbar {
+      display: none;
     }
     .strip img {
       flex: 0 0 82%;

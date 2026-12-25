@@ -1,0 +1,50 @@
+---
+// 手機畫面預覽：用 390px 寬載入，再縮成 0.7 倍。預覽本身不能操作，點擊由蓋在上面的連結負責。
+interface Props {
+  slug: string;
+  name: string;
+}
+
+const { slug, name } = Astro.props;
+---
+
+<div class="phone">
+  <iframe src={`/proposal/${slug}/`} title={`提案 ${slug.toUpperCase()} 的手機畫面`} scrolling="no" loading="lazy" inert></iframe>
+  <a href={`/proposal/${slug}/`} aria-label={`打開提案 ${slug.toUpperCase()}：${name}`}></a>
+</div>
+
+<style>
+  .phone {
+    position: relative;
+    box-sizing: content-box;
+    width: 273px;
+    height: 546px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background: var(--surface);
+  }
+
+  .phone:hover {
+    border-color: var(--orange);
+  }
+
+  iframe {
+    width: 390px;
+    height: 780px;
+    border: 0;
+    transform-origin: top left;
+    transform: scale(0.7);
+  }
+
+  a {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  a:focus-visible {
+    outline-offset: -4px;
+    border-radius: inherit;
+  }
+</style>

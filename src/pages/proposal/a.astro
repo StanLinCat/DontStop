@@ -25,8 +25,8 @@ const pairs = [
         </span>
       </h1>
       <div class="under">
-        <p class="punch">唸快一點，就是 Don't Stop。</p>
-        <p class="sub">嘉義東石的青年樂團，用台語唱詩歌。團名也是提醒自己的話：不要停下來。</p>
+        <p class="punch">用國語唸快一點，<span>就是 Don't Stop。</span></p>
+        <p class="sub">嘉義東石的福音樂團，用台語唱詩歌。團名也是提醒自己的話：不要停下來。</p>
         <div class="actions">
           <a class="btn dark" href="#mv">聽新歌</a>
           <a class="btn line" href="/contact/">邀約演出</a>
@@ -47,7 +47,7 @@ const pairs = [
     <div class="container origin">
       <div class="from">
         <p class="old">生鏽敬拜團</p>
-        <p>一開始，樂器幾乎都生鏽了，大家就這樣叫我們。</p>
+        <p>一開始，樂器幾乎都生鏽了，師母就這樣叫我們。</p>
       </div>
       <div class="to">
         <p class="new display">Don't Stop</p>
@@ -55,6 +55,7 @@ const pairs = [
       </div>
     </div>
     <div class="container">
+      <h2 class="recent">最近的演出和作品</h2>
       <Timeline items={timeline.slice(0, 6)} />
       <p class="more"><a class="link-arrow" href="/about/">看完整故事 →</a></p>
     </div>
@@ -66,12 +67,13 @@ const pairs = [
     background: var(--orange);
     color: var(--ink);
     padding-block: clamp(1.8rem, 4vw, 3rem) clamp(2.5rem, 6vw, 4.5rem);
+    container-type: inline-size;
     overflow: hidden;
   }
 
   /* 中英兩行都撐滿同一個寬度，讓「東／石／大」正好落在「Don't／S／top」上面 */
   .hero .container {
-    --w: min(100vw - 2.5rem, var(--max), 100svh);
+    --w: min(100cqw - 2.5rem, var(--max), 100svh);
     width: var(--w);
   }
 
@@ -137,6 +139,10 @@ const pairs = [
     line-height: 1.3;
   }
 
+  .punch span {
+    display: inline-block;
+  }
+
   .sub {
     grid-row: 2;
     margin: 0;
@@ -149,6 +155,7 @@ const pairs = [
     grid-row: 1 / span 2;
     grid-column: 2;
     display: flex;
+    flex-wrap: wrap;
     gap: 0.8rem;
   }
 
@@ -215,6 +222,12 @@ const pairs = [
   .origin .new {
     font-size: clamp(3.4rem, 10vw, 7rem);
     color: var(--amber);
+  }
+
+  .recent {
+    margin: 0 0 1rem;
+    font-size: 1.4rem;
+    font-weight: 900;
   }
 
   .more {
