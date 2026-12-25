@@ -5,9 +5,11 @@ import { ytWatch } from '../lib/format';
 interface Props {
   id: string;
   title: string;
+  /** 放在第一屏時設為 true，封面會優先載入 */
+  eager?: boolean;
 }
 
-const { id, title } = Astro.props;
+const { id, title, eager = false } = Astro.props;
 const img = (size: string) => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
 ---
 
@@ -21,7 +23,8 @@ const img = (size: string) => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
       alt=""
       width="1280"
       height="720"
-      loading="lazy"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
       decoding="async"
     />
     <span class="facade-play" aria-hidden="true">
@@ -44,12 +47,12 @@ const img = (size: string) => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
       };
       img.addEventListener('load', check);
       img.addEventListener('error', check);
-      if (img.currentSrc) check();
+      check();
     }
     el.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
-      mountPlayer(el.parentElement!, el.dataset.id!, el.dataset.title ?? '');
+      mountPlayer(el.parentElement!, el.dataset.id!, el.dataset.title ?? '').focus();
     });
   });
 </script>

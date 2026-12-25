@@ -18,7 +18,7 @@ const label = { show: '演出', release: '作品', news: '大事' } as const;
         <span class="date">{t.date}</span>
         {!hideType && <span class="type">{label[t.type]}</span>}
         <span class="what">
-          {t.title}
+          {t.link ? <a href={t.link} target="_blank" rel="noopener">{t.title}</a> : t.title}
           {t.place && <span class="place">{t.place}</span>}
         </span>
       </li>
@@ -67,6 +67,10 @@ const label = { show: '演出', release: '作品', news: '大事' } as const;
     font-weight: 700;
   }
 
+  .what a:hover {
+    color: var(--amber);
+  }
+
   .place {
     margin-left: 0.7rem;
     font-weight: 400;
@@ -75,7 +79,8 @@ const label = { show: '演出', release: '作品', news: '大事' } as const;
   }
 
   @media (max-width: 600px) {
-    li {
+    li,
+    .plain li {
       grid-template-columns: auto 1fr;
     }
     .what {

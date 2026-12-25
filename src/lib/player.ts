@@ -7,5 +7,5 @@ export function mountPlayer(box: Element, id: string, title: string) {
   iframe.referrerPolicy = 'strict-origin-when-cross-origin';
   iframe.allowFullscreen = true;
   box.replaceChildren(iframe);
-  iframe.focus();
+  return iframe;
 }

@@ -32,7 +32,7 @@ const { Content } = await render(event);
       <div>
         <dt>日期</dt>
         <dd>
-          <time datetime={date.toISOString()}>{formatDate(date)}</time>
+          <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
           {time && <span class="time">{time}</span>}
         </dd>
       </div>

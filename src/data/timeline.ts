@@ -5,6 +5,7 @@ export interface TimelineItem {
   type: 'show' | 'release' | 'news';
   title: string;
   place?: string;
+  link?: string;
 }
 
 export const timeline: TimelineItem[] = [
@@ -19,7 +20,7 @@ export const timeline: TimelineItem[] = [
   { date: '2025.12', type: 'news', title: 'IN Love 詩歌創作比賽第二名' },
   { date: '2025.11.22', type: 'show', title: '第六屆西海岸聖誕文化節 感恩音樂祭', place: '嘉義布袋' },
   { date: '2025.11.08', type: 'show', title: '嘉義縣社會局活動演出', place: '嘉義' },
-  { date: '2025.10', type: 'news', title: '接受《基督教今日報》專訪' },
+  { date: '2025.10', type: 'news', title: '接受《基督教今日報》專訪', link: 'https://cdn-news.org/news/N2510140001' },
   { date: '2025.09.03', type: 'release', title: '原創台語詩歌〈祢是我的主〉MV' },
   { date: '2025.06.21', type: 'release', title: '〈感謝神 I Thank God〉台語版 MV' },
   { date: '2024.10', type: 'show', title: '第一次登台' },

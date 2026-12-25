@@ -25,7 +25,7 @@ export function formatShortDate(date: Date) {
  */
 export function isUpcoming(date: Date, time?: string) {
   const day = new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(date);
-  const end = time?.match(/[–\-~～]\s*(\d{1,2}:\d{2})/)?.[1].padStart(5, '0') ?? '23:59';
+  const end = time?.match(/[–—\-－~～]\s*(\d{1,2}:\d{2})/)?.[1].padStart(5, '0') ?? '23:59';
   return Date.now() <= new Date(`${day}T${end}:00+08:00`).getTime();
 }
 
