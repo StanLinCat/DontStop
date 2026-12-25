@@ -1,0 +1,249 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const options = [
+  {
+    key: 'a',
+    name: '東石大',
+    idea: '用團名的諧音開場。第一次來的人馬上記得團名，也知道你們從哪裡來。',
+    fit: '想讓更多人認識樂團',
+    need: '確認團名由來可以這樣寫',
+  },
+  {
+    key: 'b',
+    name: '現場',
+    idea: '用演出照片當主畫面，下面接演出紀錄和邀約方式。主辦單位很快能看出你們有舞台經驗。',
+    fit: '想接到更多演出邀約',
+    need: '確認五張現場照片可以使用',
+  },
+  {
+    key: 'c',
+    name: '先聽歌',
+    idea: '一進來就是新 MV，旁邊列出四首歌，點歌名直接播放。有歌詞版的歌，聚會可以直接拿來帶唱。',
+    fit: '想讓更多人聽歌、唱歌',
+    need: '每次發新歌都要更新歌單',
+  },
+];
+
+const extras = [
+  ['周邊專區', '8 月的預購貼文，到 12 月還有人留言問買不買得到。', '商品照片、價格、目前能不能買'],
+  ['團員介紹', '現在只有 CBK 一位，其他位置寫著「即將公開」。', '每個人的稱呼、樂器、照片。未成年團員要先得到家長同意'],
+  ['歌詞與歌譜頁', '方便其他教會拿去唱，也比較容易被搜尋到。', '可以先放原創的〈祢是我的主〉。其他三首要先問原作者的授權'],
+  ['媒體報導', '《基督教今日報》2025 年 10 月專訪過你們，但原本的網址已經失效。', '報導的新網址'],
+  ['演出自動更新', '現在演出結束後，要有人更新網站，才會移到「過往演出」。改成每天自動更新一次就好。', '在 Cloudflare 建一個部署連結'],
+];
+
+const confirm = [
+  '關於頁寫的團名由來，還有「生鏽敬拜團」這段故事，可以公開嗎？',
+  '用「福音樂團」介紹自己可以嗎？IG 的樂團介紹是這樣寫的，網站原本只寫「青年樂團」。',
+  '現場照片出自協會 2025 年的活動相簿，照片裡的團員都同意嗎？',
+  'IN Love 詩歌創作比賽第二名，是哪一首歌？',
+];
+---
+
+<Base title="首頁提案" noindex>
+  <header class="page-hero">
+    <div class="container">
+      <h1>首頁的三個方向</h1>
+      <p class="lead">內容都來自樂團公開的 IG、Facebook、YouTube 和協會網站。每一版都能點進去操作。</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container options">
+      {
+        options.map((o) => (
+          <article>
+            <a class="phone" href={`/proposal/${o.key}/`} aria-label={`打開提案 ${o.key.toUpperCase()}：${o.name}`}>
+              <iframe src={`/proposal/${o.key}/`} title="" scrolling="no" loading="lazy" tabindex="-1" aria-hidden="true" />
+            </a>
+            <h2>
+              {o.key.toUpperCase()}　{o.name}
+            </h2>
+            <p>{o.idea}</p>
+            <dl>
+              <dt>適合</dt>
+              <dd>{o.fit}</dd>
+              <dt>需要</dt>
+              <dd>{o.need}</dd>
+            </dl>
+            <a class="link-arrow" href={`/proposal/${o.key}/`}>
+              打開這一版 →
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container pick">
+      <h2>建議：用 A 開場，下面接 C 的歌單和 B 的演出紀錄</h2>
+      <p>
+        團名的諧音是別的樂團沒有的，最容易讓人記住。看完團名接著聽歌，再看演出紀錄，最後邀約，順序也最自然。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>還可以加的功能</h2>
+      <ul class="extras">
+        {
+          extras.map(([name, why, need]) => (
+            <li>
+              <h3>{name}</h3>
+              <p>{why}</p>
+              <p class="need">需要：{need}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>請樂團確認</h2>
+      <ol class="confirm">
+        {confirm.map((c) => <li>{c}</li>)}
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  h1 {
+    margin: 0;
+    font-weight: 900;
+    line-height: 1.2;
+  }
+
+  .page-hero h1 {
+    font-size: clamp(2.2rem, 6vw, 4rem);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 900;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .options h2 {
+    margin-top: 1.4rem;
+    font-size: 1.6rem;
+  }
+
+  .options p {
+    margin: 0.5rem 0 1rem;
+    color: var(--muted);
+  }
+
+  /* 手機畫面預覽：用 390px 寬載入，再縮成 0.7 倍 */
+  .phone {
+    display: block;
+    box-sizing: content-box;
+    width: 273px;
+    height: 546px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background: var(--surface);
+  }
+
+  .phone:hover {
+    border-color: var(--orange);
+  }
+
+  .phone iframe {
+    width: 390px;
+    height: 780px;
+    border: 0;
+    transform-origin: top left;
+    transform: scale(0.7);
+    pointer-events: none;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.3rem 1rem;
+    margin: 0 0 1rem;
+  }
+
+  dt {
+    color: var(--amber);
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  .pick p {
+    max-width: 38em;
+    margin: 1rem 0 0;
+    color: var(--muted);
+  }
+
+  .extras {
+    list-style: none;
+    margin: 1.8rem 0 0;
+    padding: 0;
+  }
+
+  .extras li {
+    display: grid;
+    grid-template-columns: 9rem 1.2fr 1fr;
+    gap: 0.4rem 2rem;
+    padding-block: 1.2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .extras h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 900;
+  }
+
+  .extras p {
+    margin: 0;
+  }
+
+  .extras .need {
+    color: var(--muted);
+  }
+
+  .confirm {
+    margin: 1.4rem 0 0;
+    padding-left: 1.4rem;
+    max-width: 44em;
+  }
+
+  .confirm li {
+    padding-block: 0.4rem;
+  }
+
+  .confirm li::marker {
+    color: var(--amber);
+    font-weight: 900;
+  }
+
+  @media (max-width: 920px) {
+    .options {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+    .extras li {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

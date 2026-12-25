@@ -1,0 +1,204 @@
+---
+import Base from '../../layouts/Base.astro';
+import VideoPlayer from '../../components/VideoPlayer.astro';
+import { site } from '../../data/site';
+import { songs } from '../../data/songs';
+import { ytWatch } from '../../lib/format';
+---
+
+<Base title="提案 C：先聽歌" noindex>
+  <section class="stage">
+    <div class="container layout">
+      <div class="screen" id="screen">
+        <VideoPlayer id={songs[0].mv} title={songs[0].title} />
+      </div>
+      <div class="list">
+        <h1>
+          <span class="display">Don't Stop</span>
+          <span class="tag">東石來的台語詩歌</span>
+        </h1>
+        <ol>
+          {
+            songs.map((s, i) => (
+              <li class:list={[{ on: i === 0 }]}>
+                <a class="pick" href={ytWatch(s.mv)} target="_blank" rel="noopener" data-id={s.mv} data-title={s.title}>
+                  <span class="title">{s.title}</span>
+                  <span class="meta">
+                    <b>{s.kind}</b>
+                    {s.year}
+                  </span>
+                </a>
+                <p class="credit">
+                  {s.credit}
+                  {s.lyricVideo && (
+                    <a href={ytWatch(s.lyricVideo)} target="_blank" rel="noopener">
+                      歌詞版 MV
+                    </a>
+                  )}
+                </p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container use">
+      <h2>想在聚會裡唱這些歌？</h2>
+      <p>
+        三首歌有歌詞版 MV，可以直接投影帶唱。想邀請我們到現場，也歡迎私訊。
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href={site.social.instagram} target="_blank" rel="noopener">私訊 Instagram</a>
+        <a class="btn btn-ghost" href="/videos/">所有影音</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { mountPlayer } from '../../lib/player';
+
+  const screen = document.querySelector('#screen')!;
+  document.querySelectorAll<HTMLAnchorElement>('.pick').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      document.querySelector('li.on')?.classList.remove('on');
+      el.closest('li')!.classList.add('on');
+      mountPlayer(screen.querySelector('.player')!, el.dataset.id!, el.dataset.title!);
+      screen.scrollIntoView({ block: 'nearest' });
+    });
+  });
+</script>
+
+<style>
+  .stage {
+    padding-block: clamp(1.2rem, 4vw, 3.5rem) clamp(3rem, 7vw, 5rem);
+    background: linear-gradient(to bottom, var(--surface-2), var(--bg));
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+
+  .screen {
+    position: sticky;
+    top: 90px;
+  }
+
+  h1 {
+    margin: 0 0 1.4rem;
+  }
+
+  h1 .display {
+    display: block;
+    font-size: clamp(2.8rem, 5vw, 4.4rem);
+    color: var(--amber);
+  }
+
+  h1 .tag {
+    display: block;
+    margin-top: 0.7rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    border-top: 1px solid var(--line);
+    padding: 1rem 0 1rem 1rem;
+    box-shadow: inset 0 0 0 transparent;
+    transition: box-shadow 0.2s ease;
+  }
+
+  li.on {
+    box-shadow: inset 5px 0 0 var(--orange);
+  }
+
+  .pick {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    text-decoration: none;
+  }
+
+  .title {
+    font-size: 1.2rem;
+    font-weight: 900;
+    line-height: 1.4;
+  }
+
+  .pick:hover .title,
+  .on .title {
+    color: var(--amber);
+  }
+
+  .meta {
+    flex-shrink: 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .meta b {
+    margin-right: 0.4rem;
+    color: var(--text);
+  }
+
+  .credit {
+    margin: 0.25rem 0 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .credit a {
+    margin-left: 0.8rem;
+    color: var(--amber);
+    white-space: nowrap;
+  }
+
+  .use h2 {
+    margin: 0;
+    font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+    font-weight: 900;
+    line-height: 1.3;
+  }
+
+  .use p {
+    max-width: 36em;
+    margin: 0.8rem 0 1.6rem;
+    color: var(--muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    .screen {
+      position: static;
+      margin-inline: -1.25rem;
+      scroll-margin-top: 60px;
+    }
+    .screen :global(.player) {
+      border-radius: 0;
+      border-inline: 0;
+    }
+  }
+</style>

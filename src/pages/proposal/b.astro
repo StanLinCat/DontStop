@@ -1,0 +1,205 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Timeline from '../../components/Timeline.astro';
+import { site } from '../../data/site';
+import { timeline } from '../../data/timeline';
+import full from '../../assets/live/2025-stage-full.jpg';
+import front from '../../assets/live/2025-stage-front.jpg';
+import hand from '../../assets/live/2025-cbk-hand.jpg';
+import guitars from '../../assets/live/2025-guitar-bass.jpg';
+import sing from '../../assets/live/2025-cbk-sing.jpg';
+
+const wide = await getImage({ src: full, width: 1567, format: 'webp' });
+// 手機用直式裁切，主唱和吉他手放在畫面中間
+const tall = await getImage({ src: front, width: 780, height: 1045, fit: 'cover', position: 'left', format: 'webp' });
+const shows = timeline.filter((t) => t.type === 'show');
+const strip = [
+  { src: hand, alt: '主唱舉起手演唱' },
+  { src: guitars, alt: '吉他手與貝斯手在舞台上演奏' },
+  { src: sing, alt: '主唱拿著麥克風演唱，旁邊是吉他手' },
+];
+---
+
+<Base title="提案 B：現場" noindex>
+  <section class="hero">
+    <picture>
+      <source media="(max-width: 700px)" srcset={tall.src} />
+      <img src={wide.src} alt="Don't Stop 在布袋的戶外舞台演出" width="1567" height="1045" fetchpriority="high" />
+    </picture>
+    <div class="container copy">
+      <h1>
+        <span class="display">Don't Stop</span>
+        <span class="zh">{site.nameZh}</span>
+      </h1>
+      <p>嘉義東石的青年樂團，用台語唱詩歌。聖誕活動、社區活動、教會聚會，都可以找我們。</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/contact/">邀約演出</a>
+        <a class="btn over" href="#shows">看演出紀錄</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="shows">
+    <div class="container shows">
+      <div>
+        <h2>演出紀錄</h2>
+        <p class="note">從東石出發，去過布袋、麻豆、雲林和桃園。</p>
+        <a class="link-arrow" href="/events/">演出詳情 →</a>
+      </div>
+      <Timeline items={shows} hideType />
+    </div>
+  </section>
+
+  <section class="strip" aria-label="演出照片">
+    {strip.map((p) => <Image src={p.src} alt={p.alt} widths={[400, 800]} sizes="(max-width: 700px) 80vw, 33vw" />)}
+  </section>
+
+  <section class="book">
+    <div class="container">
+      <h2>想邀請我們？</h2>
+      <p>告訴我們日期、地點、演出多長、現場有哪些音響設備，我們會盡快回覆。</p>
+      <div class="actions">
+        <a class="btn dark" href={site.social.instagram} target="_blank" rel="noopener">私訊 Instagram</a>
+        <a class="btn line" href={`mailto:${site.email}`}>寫信給我們</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+    min-height: min(86svh, 860px);
+    overflow: hidden;
+  }
+
+  .hero picture,
+  .hero::after {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 55%;
+  }
+
+  .hero::after {
+    content: '';
+    background: linear-gradient(to top, var(--bg) 4%, rgba(14, 13, 12, 0.78) 32%, transparent 66%);
+  }
+
+  .copy {
+    position: relative;
+    z-index: 1;
+    align-self: end;
+    padding-bottom: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  h1 {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 1.6rem;
+  }
+
+  h1 .display {
+    font-size: clamp(4rem, 13vw, 9rem);
+    color: var(--amber);
+  }
+
+  h1 .zh {
+    font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+    font-weight: 900;
+  }
+
+  .copy p {
+    margin: 1rem 0 1.6rem;
+    max-width: 30em;
+    font-size: clamp(1.05rem, 2vw, 1.25rem);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  .btn.over {
+    border-color: var(--text);
+  }
+
+  .shows {
+    display: grid;
+    grid-template-columns: 0.7fr 1.3fr;
+    gap: 2rem clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.2;
+  }
+
+  .note {
+    margin: 0.8rem 0 1.2rem;
+    color: var(--muted);
+  }
+
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+
+  .strip img {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  .book {
+    background: var(--orange);
+    color: var(--ink);
+    padding-block: clamp(3rem, 7vw, 5rem);
+  }
+
+  .book p {
+    margin: 0.8rem 0 1.6rem;
+    font-weight: 700;
+  }
+
+  .btn.dark {
+    background: var(--ink);
+    color: var(--amber);
+  }
+
+  .btn.line {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  @media (max-width: 700px) {
+    .shows {
+      grid-template-columns: 1fr;
+    }
+    /* 手機：照片橫向滑動，不要縮成三張小圖 */
+    .strip {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .strip img {
+      flex: 0 0 82%;
+      scroll-snap-align: center;
+    }
+  }
+</style>
