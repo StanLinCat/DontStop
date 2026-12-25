@@ -7,7 +7,7 @@ import EventCard from '../../components/EventCard.astro';
 import Timeline from '../../components/Timeline.astro';
 import { site } from '../../data/site';
 import { timeline } from '../../data/timeline';
-import { isUpcoming } from '../../lib/format';
+import { formatShortDate, isUpcoming } from '../../lib/format';
 import full from '../../assets/live/2025-stage-full.jpg';
 import front from '../../assets/live/2025-stage-front.jpg';
 
@@ -22,7 +22,9 @@ const pairs = [
 const next = (await getCollection('events'))
   .filter((e) => isUpcoming(e.data.date, e.data.time))
   .sort((a, b) => a.data.date.getTime() - b.data.date.getTime())[0];
-const shows = timeline.filter((t) => t.type === 'show').slice(0, 5);
+// 下一場已經放在上面的卡片，紀錄裡就不重複列
+const nextDate = next && formatShortDate(next.data.date).replaceAll('/', '.');
+const shows = timeline.filter((t) => t.type === 'show' && t.date !== nextDate).slice(0, 5);
 ---
 
 <Base title="提案 D：現場＋諧音＋歌單" noindex>
@@ -158,6 +160,7 @@ const shows = timeline.filter((t) => t.type === 'show').slice(0, 5);
     font-size: 0.3em;
     font-weight: 900;
     line-height: 1.2;
+    text-shadow: 0 0 0.4em rgba(14, 13, 12, 0.85);
   }
 
   .name b {

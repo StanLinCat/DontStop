@@ -48,6 +48,7 @@ const { eager = false } = Astro.props;
       ))
     }
   </ol>
+  <p class="visually-hidden" aria-live="polite"></p>
 </div>
 
 <script>
@@ -63,6 +64,7 @@ const { eager = false } = Astro.props;
         el.setAttribute('aria-current', 'true');
         // 焦點留在歌單，用鍵盤可以接著選下一首
         mountPlayer(root.querySelector('.player')!, el.dataset.id!, el.dataset.title!);
+        root.querySelector('[aria-live]')!.textContent = `播放器已換成：${el.dataset.title}`;
       });
     });
   });
