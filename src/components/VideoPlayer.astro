@@ -1,6 +1,6 @@
 ---
 // 先顯示封面，按下才載入 YouTube 播放器。沒有 JavaScript 時，點封面會直接開 YouTube。
-import { ytWatch } from '../lib/format';
+import { ytThumb, ytWatch } from '../lib/format';
 
 interface Props {
   id: string;
@@ -10,16 +10,12 @@ interface Props {
 }
 
 const { id, title, eager = false } = Astro.props;
-const img = (size: string) => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
 ---
 
 <div class="player">
   <a class="facade" href={ytWatch(id)} target="_blank" rel="noopener" data-id={id} data-title={title} aria-label={`播放：${title}`}>
     <img
-      src={img('hqdefault')}
-      srcset={`${img('hqdefault')} 480w, ${img('maxresdefault')} 1280w`}
-      sizes="(max-width: 1200px) 100vw, 1160px"
-      data-fallback={img('sddefault')}
+      src={ytThumb(id)}
       alt=""
       width="1280"
       height="720"
@@ -37,18 +33,21 @@ const img = (size: string) => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
   import { mountPlayer } from '../lib/player';
 
   document.querySelectorAll<HTMLAnchorElement>('.facade').forEach((el) => {
-    const img = el.querySelector('img');
-    if (img) {
-      // 有些影片沒有高解析封面，YouTube 會回一張 120px 的灰圖，這時改用中解析度封面
-      const check = () => {
-        if (!img.srcset || !img.complete || img.naturalWidth > 120) return;
-        img.removeAttribute('srcset');
-        img.src = img.dataset.fallback!;
-      };
-      img.addEventListener('load', check);
-      img.addEventListener('error', check);
-      check();
-    }
+    // 先放一定存在的封面，載入後再換成更清楚的。有些影片沒有高解析封面，YouTube 會回一張 120px 的灰圖，這時改試下一個尺寸
+    const img = el.querySelector('img')!;
+    const sharpen = async () => {
+      for (const size of ['maxresdefault', 'sddefault']) {
+        const better = new Image();
+        better.src = `https://i.ytimg.com/vi/${el.dataset.id}/${size}.jpg`;
+        await better.decode().catch(() => {});
+        if (better.naturalWidth > 120) {
+          img.src = better.src;
+          return;
+        }
+      }
+    };
+    if (img.complete) sharpen();
+    else img.addEventListener('load', sharpen, { once: true });
     el.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
